@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Global Search — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Global Cross-Entity Search</h1>
+    <div class="subtitle">Relevance-ranked results across facilities, equipment, faculty, subjects, timetable, and requests</div>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" style="display:flex;gap:0.65rem;">
+    <input type="text" name="q" value="{{ query_text }}" placeholder="Search by code, name, building, subject, reference...">
+    <button class="btn" type="submit">Search</button>
+  </form>
+</div>
+
+{% if query_text %}
+<div class="card">
+  <h2>Results for "{{ query_text }}" ({{ results|length }})</h2>
+  {% if results %}
+  <table>
+    <thead><tr><th>Type</th><th>Match</th><th>Details</th><th>Relevance</th></tr></thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td><span class="badge badge-info">{{ r.entity_type }}</span></td>
+        <td><a href="{{ url_for(r.endpoint, **r.params) }}"><strong>{{ r.title }}</strong></a></td>
+        <td>{{ r.subtitle }}</td>
+        <td><span class="badge badge-neutral">{{ r.score }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="subtitle">No matching records found within your access scope.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

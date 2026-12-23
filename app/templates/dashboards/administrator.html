@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Administrator Dashboard — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Administrator Workspace</h1>
+    <div class="subtitle">System governance, allocation approvals, academic foundation, and search ranking analytics</div>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a class="btn" href="{{ url_for('allocations.review_queue') }}">Review Queue ({{ pending_requests }})</a>
+    <a class="btn btn-secondary" href="{{ url_for('academic.overview') }}">Academic Setup</a>
+    <a class="btn btn-secondary" href="{{ url_for('faculty.admin_create') }}">+ Add Faculty</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Active Facilities</div><div class="kpi-value">{{ facility_count }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Faculty Profiles</div><div class="kpi-value">{{ faculty_count }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Pending Requests</div><div class="kpi-value">{{ pending_requests }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Approved Proposals</div><div class="kpi-value">{{ approved_requests }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Confirmed Allocations</div><div class="kpi-value">{{ confirmed_allocations }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Open Maintenance</div><div class="kpi-value">{{ open_maintenance }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Search &amp; Ranking Quality</h2>
+    <div class="kpi-grid" style="margin-bottom:0.75rem;">
+      <div class="kpi-card"><div class="kpi-label">Total Searches</div><div class="kpi-value">{{ search_metrics.total_searches }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Mean Reciprocal Rank</div><div class="kpi-value">{{ search_metrics.mrr }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top-1 Hit Rate</div><div class="kpi-value">{{ search_metrics.top1_hit_rate }}%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Zero-Result Rate</div><div class="kpi-value">{{ search_metrics.zero_result_rate }}%</div></div>
+    </div>
+    <p class="subtitle">Tracks how often users select the top-ranked recommendations from the weighted scoring engine.</p>
+  </div>
+
+  <div class="card">
+    <h2>Recent Allocation Requests</h2>
+    {% if recent_requests %}
+    <table>
+      <thead><tr><th>Ref</th><th>Purpose</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for r in recent_requests %}
+        <tr>
+          <td><a href="{{ url_for('allocations.request_detail', request_id=r.id) }}">{{ r.reference_code }}</a></td>
+          <td>{{ r.purpose }}</td>
+          <td>{{ r.event_date }}</td>
+          <td><span class="badge badge-{{ 'success' if r.status=='Confirmed' else 'warning' if r.status=='Pending' else 'info' if r.status=='Approved' else 'danger' }}">{{ r.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="subtitle">No requests yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

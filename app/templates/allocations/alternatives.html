@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Ranked Alternatives — {{ req.reference_code }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Alternative Recommendations for {{ req.reference_code }}</h1>
+    <div class="subtitle">{{ req.purpose }} · {{ req.event_date }} {{ req.start_time.strftime('%H:%M') }}–{{ req.end_time.strftime('%H:%M') }} · {{ req.expected_attendees }} attendees</div>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('allocations.request_detail', request_id=req.id) }}">Back to Request</a>
+</div>
+
+<div class="card">
+  <form method="get" style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+    <label><strong>Ranking Priority:</strong></label>
+    <select name="ranking_profile" style="max-width:340px;">
+      {% for k, label in profile_labels.items() %}
+        {% if k != 'custom' %}
+        <option value="{{ k }}" {% if profile == k %}selected{% endif %}>{{ label }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+    <label class="checkbox-inline"><input type="checkbox" name="extended" value="1" {% if extended %}checked{% endif %}> Multi-Factor Signals</label>
+    <button class="btn btn-secondary" type="submit">Re-Rank</button>
+  </form>
+</div>
+
+{% if rec_result.ranked %}
+  {% for item in rec_result.ranked %}
+  {% set fac = item.facility %}
+  <div class="rank-card">
+    <div class="rank-card-top">
+      <div>
+        <span class="badge badge-info">#{{ item.rank }}</span>
+        <strong>{{ fac.facility_code }} — {{ fac.facility_name }}</strong>
+        <div class="subtitle">
+          {{ fac.facility_type }} · {{ fac.building_name }} · Capacity {{ fac.capacity }}
+          {% if item.pending_request_count %} · <span class="badge badge-warning">{{ item.pending_request_count }} competing pending request(s)</span>{% endif %}
+        </div>
+        <div class="subtitle" style="font-size:0.82rem;margin-top:0.25rem;">{{ item.explanation|join(' · ') }}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <span class="score-pill">{{ item.score }} / 100</span>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="facility_id" value="{{ fac.id }}">
+          <button class="btn btn-success" type="submit">Select Alternative</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card">
+    <p>No eligible in-scope alternative facilities are currently free for this slot.</p>
+  </div>
+{% endif %}
+{% endblock %}

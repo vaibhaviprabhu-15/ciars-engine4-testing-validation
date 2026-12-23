@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Facilities — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Facilities Directory</h1>
+    <div class="subtitle">Live operational availability, capacity, and assigned equipment</div>
+  </div>
+  {% if current_user.role_name == 'Administrator' %}
+  <a class="btn" href="{{ url_for('infrastructure.facility_create') }}">+ Add Facility</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="get" class="form-grid" style="margin-bottom:1rem;align-items:end;">
+    <div class="form-group" style="margin:0;">
+      <label>Search</label>
+      <input type="text" name="q" value="{{ q_text }}" placeholder="Code, name, building...">
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Department</label>
+      <select name="department_id">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+        <option value="{{ d.id }}" {% if dept_id == d.id %}selected{% endif %}>{{ d.code }} — {{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Facility Type</label>
+      <select name="facility_type">
+        <option value="">All Types</option>
+        {% for t in facility_types %}
+        <option value="{{ t }}" {% if fac_type == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Active Status</label>
+      <select name="active">
+        <option value="">All</option>
+        <option value="1" {% if active_filter == '1' %}selected{% endif %}>Active Only</option>
+        <option value="0" {% if active_filter == '0' %}selected{% endif %}>Inactive Only</option>
+      </select>
+    </div>
+    <div><button class="btn" type="submit">Filter</button></div>
+  </form>
+
+  <table>
+    <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Building / Floor</th><th>Capacity</th><th>Live Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for f in facilities %}
+      {% set av = avail_map[f.id] %}
+      <tr>
+        <td><strong>{{ f.facility_code }}</strong></td>
+        <td>
+          <a href="{{ url_for('infrastructure.facility_detail', facility_id=f.id) }}">{{ f.facility_name }}</a>
+          {% if f.is_accessible %}<span class="badge badge-info">Accessible</span>{% endif %}
+        </td>
+        <td>{{ f.facility_type }}</td>
+        <td>{{ f.building_name }} (Fl {{ f.floor_number }})</td>
+        <td>{{ f.capacity }}</td>
+        <td>
+          <span class="badge badge-{{ 'success' if av.is_available else 'danger' }}">{{ av.status_label }}</span>
+          {% if av.reasons %}<div class="subtitle" style="font-size:0.78rem;">{{ av.reasons|join(', ') }}</div>{% endif %}
+        </td>
+        <td>
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('infrastructure.facility_detail', facility_id=f.id) }}">View</a>
+          {% if current_user.role_name == 'Administrator' %}
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('infrastructure.facility_edit', facility_id=f.id) }}">Edit</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

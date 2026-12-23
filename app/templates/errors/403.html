@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden — CIARS{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>403 — Access Denied</h1>
+  <p>You do not have permission to access this module or action with your current role ({{ current_user.role_name if current_user.is_authenticated else 'Guest' }}).</p>
+  <a class="btn" href="{{ url_for('dashboard.home') }}">Return to Dashboard</a>
+</div>
+{% endblock %}

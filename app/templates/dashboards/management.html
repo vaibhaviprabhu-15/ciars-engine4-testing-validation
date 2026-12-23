@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Management Viewer Dashboard — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Management &amp; Executive Overview</h1>
+    <div class="subtitle">Read-only infrastructure KPIs, allocation throughput, top-booked rooms, and Search Quality Metrics</div>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Departments</div><div class="kpi-value">{{ department_count }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Operational Facilities</div><div class="kpi-value">{{ active_operational }} / {{ total_facilities }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Non-Operational Rooms</div><div class="kpi-value">{{ maintenance_blocked }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Pending / Approved</div><div class="kpi-value">{{ pending_count }} / {{ approved_count }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Confirmed Bookings</div><div class="kpi-value">{{ confirmed_count }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Search &amp; Ranking Evaluation</h2>
+    <div class="kpi-grid" style="margin-bottom:0.75rem;">
+      <div class="kpi-card"><div class="kpi-label">Searches Logged</div><div class="kpi-value">{{ search_metrics.total_searches }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">MRR Score</div><div class="kpi-value">{{ search_metrics.mrr }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Selected Rank</div><div class="kpi-value">{{ search_metrics.avg_selection_rank }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top-1 Selection Rate</div><div class="kpi-value">{{ search_metrics.top1_hit_rate }}%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Zero-Result Rate</div><div class="kpi-value">{{ search_metrics.zero_result_rate }}%</div></div>
+    </div>
+    {% if search_metrics.profile_counts %}
+    <h3>Ranking Profile Usage</h3>
+    <ul>
+      {% for prof, cnt in search_metrics.profile_counts.items() %}
+      <li><strong>{{ prof }}</strong>: {{ cnt }} search(es)</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Top Booked Facilities</h2>
+    {% if top_booked_rows %}
+    <table>
+      <thead><tr><th>Code</th><th>Facility</th><th>Building</th><th>Confirmed Bookings</th></tr></thead>
+      <tbody>
+        {% for fac, cnt in top_booked_rows %}
+        <tr>
+          <td>{{ fac.facility_code }}</td>
+          <td><a href="{{ url_for('infrastructure.facility_detail', facility_id=fac.id) }}">{{ fac.facility_name }}</a></td>
+          <td>{{ fac.building_name }}</td>
+          <td><strong>{{ cnt }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="subtitle">No confirmed bookings recorded yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

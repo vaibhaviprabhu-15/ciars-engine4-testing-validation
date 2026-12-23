@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Staff User Management — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Staff Account Management</h1>
+    <div class="subtitle">Administrators, Coordinators, Maintenance/Finance Staff, and Management Viewers</div>
+  </div>
+  <a class="btn" href="{{ url_for('users.create') }}">+ Create Staff Account</a>
+</div>
+
+<div class="card">
+  <form method="get" style="display:flex;gap:0.65rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
+    <select name="role" style="max-width:280px;">
+      <option value="">All Staff Roles</option>
+      {% for r in roles %}
+      <option value="{{ r.name }}" {% if role_filter == r.name %}selected{% endif %}>{{ r.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-secondary" type="submit">Filter</button>
+  </form>
+
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.full_name }}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="badge badge-info">{{ u.role_name }}</span></td>
+        <td>{{ u.department.code if u.department else 'Central' }}</td>
+        <td><span class="badge badge-{{ 'success' if u.is_active else 'danger' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+        <td style="display:flex;gap:0.4rem;">
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('users.edit', user_id=u.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('users.toggle', user_id=u.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-warning" type="submit">{{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

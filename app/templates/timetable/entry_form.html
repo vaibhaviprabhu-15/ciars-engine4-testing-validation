@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — CIARS{% endblock %}
+{% block content %}
+<div class="card" style="max-width:780px;margin:0 auto;">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      <div class="form-group">{{ form.academic_term_id.label }}{{ form.academic_term_id() }}</div>
+      <div class="form-group">{{ form.program_id.label }}{{ form.program_id(**{"data-api-base": url_for('timetable.index') ~ 'api/program-data'}) }}</div>
+      <div class="form-group">{{ form.student_group_id.label }}{{ form.student_group_id() }}</div>
+      <div class="form-group">{{ form.subject_id.label }}{{ form.subject_id() }}</div>
+      <div class="form-group">{{ form.facility_id.label }}{{ form.facility_id() }}</div>
+      <div class="form-group">{{ form.session_kind.label }}{{ form.session_kind() }}</div>
+      <div class="form-group">{{ form.day_of_week.label }}{{ form.day_of_week() }}</div>
+      <div class="form-group">{{ form.start_time.label }}{{ form.start_time() }}</div>
+      <div class="form-group">{{ form.end_time.label }}{{ form.end_time() }}</div>
+      <div class="form-group">{{ form.effective_start_date.label }}{{ form.effective_start_date() }}</div>
+      <div class="form-group">{{ form.effective_end_date.label }}{{ form.effective_end_date() }}</div>
+    </div>
+    <div class="form-group">{{ form.faculty_user_ids.label }}{{ form.faculty_user_ids(size=4) }}</div>
+
+    <div style="margin:0.75rem 0;">
+      <label style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:0.35rem;">Required Equipment (Optional)</label>
+      <div id="equipment-rows"></div>
+      <button type="button" id="add-equipment-row" class="btn btn-sm btn-secondary">+ Add Equipment</button>
+    </div>
+    <template id="equipment-row-template">
+      <div class="eq-req-row" style="display:flex;gap:0.5rem;margin-bottom:0.4rem;align-items:center;">
+        <select name="equipment_id" style="max-width:340px;">
+          <option value="">— Select Equipment —</option>
+          {% for eq in equipment_items %}
+          <option value="{{ eq.id }}">{{ eq.equipment_code }} — {{ eq.equipment_name }}</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="equipment_qty" value="1" min="1" style="max-width:110px;">
+        <button type="button" class="btn btn-sm btn-danger remove-eq-row">Remove</button>
+      </div>
+    </template>
+
+    <div class="form-group">{{ form.notes.label }}{{ form.notes() }}</div>
+    <div style="display:flex;gap:0.5rem;">
+      {{ form.submit(class="btn") }}
+      <a class="btn btn-secondary" href="{{ url_for('timetable.index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

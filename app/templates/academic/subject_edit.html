@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Edit Subject — CIARS{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px;margin:0 auto;">
+  <h1>Edit {{ subject.subject_code }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-group">{{ form.department_id.label }}{{ form.department_id() }}</div>
+    <div class="form-group">{{ form.program_id.label }}{{ form.program_id() }}</div>
+    <div class="form-grid">
+      <div class="form-group">{{ form.subject_code.label }}{{ form.subject_code() }}</div>
+      <div class="form-group">{{ form.subject_name.label }}{{ form.subject_name() }}</div>
+      <div class="form-group">{{ form.semester_number.label }}{{ form.semester_number() }}</div>
+      <div class="form-group">{{ form.credits.label }}{{ form.credits() }}</div>
+      <div class="form-group">{{ form.session_type.label }}{{ form.session_type() }}</div>
+    </div>
+    <div class="form-group"><label class="checkbox-inline">{{ form.is_active() }} Active</label></div>
+    <div style="display:flex;gap:0.5rem;">{{ form.submit(class="btn") }}<a class="btn btn-secondary" href="{{ url_for('academic.subjects') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

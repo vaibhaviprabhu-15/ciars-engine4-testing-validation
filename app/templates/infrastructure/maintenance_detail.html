@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ record.id }} — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Maintenance Ticket #{{ record.id }} — {{ record.title }}</h1>
+    <div class="subtitle">Reported by {{ record.reported_by.full_name }} on {{ record.reported_at.strftime('%Y-%m-%d %H:%M') }}</div>
+  </div>
+  <span class="badge badge-{{ 'success' if record.status in ['Resolved','Closed'] else 'warning' }}">{{ record.status }}</span>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Ticket Details</h2>
+    <p><strong>Priority:</strong> {{ record.priority }}</p>
+    <p><strong>Facility:</strong> {{ record.facility.facility_code ~ ' — ' ~ record.facility.facility_name if record.facility else '—' }}</p>
+    <p><strong>Equipment:</strong> {{ record.equipment.equipment_code ~ ' — ' ~ record.equipment.equipment_name if record.equipment else '—' }}</p>
+    <p><strong>Description:</strong> {{ record.description }}</p>
+    <p><strong>Vendor:</strong> {{ record.vendor or '—' }}</p>
+    <p><strong>Estimated Cost:</strong> {{ record.estimated_cost if record.estimated_cost is not none else '—' }}</p>
+    <p><strong>Actual Cost:</strong> {{ record.actual_cost if record.actual_cost is not none else '—' }}</p>
+    <p><strong>Resolution Details:</strong> {{ record.resolution_details or 'Pending resolution' }}</p>
+  </div>
+
+  {% if current_user.role_name in ['Administrator', 'Maintenance / Finance Staff'] %}
+  <div class="card">
+    <h2>Update Status &amp; Cost</h2>
+    <form method="post" action="{{ url_for('infrastructure.maintenance_update', record_id=record.id) }}">
+      {{ form.hidden_tag() }}
+      <div class="form-group">{{ form.status.label }}{{ form.status() }}</div>
+      <div class="form-grid">
+        <div class="form-group">{{ form.estimated_cost.label }}{{ form.estimated_cost() }}</div>
+        <div class="form-group">{{ form.actual_cost.label }}{{ form.actual_cost() }}</div>
+      </div>
+      <div class="form-group">{{ form.vendor.label }}{{ form.vendor() }}</div>
+      <div class="form-group">{{ form.resolution_details.label }}{{ form.resolution_details(rows=3) }}</div>
+      {{ form.submit(class="btn") }}
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

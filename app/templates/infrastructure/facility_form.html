@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — CIARS{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px;margin:0 auto;">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      <div class="form-group">{{ form.facility_code.label }}{{ form.facility_code() }}</div>
+      <div class="form-group">{{ form.facility_name.label }}{{ form.facility_name() }}</div>
+      <div class="form-group">{{ form.facility_type.label }}{{ form.facility_type() }}</div>
+      <div class="form-group">{{ form.department_id.label }}{{ form.department_id() }}</div>
+      <div class="form-group">{{ form.building_name.label }}{{ form.building_name() }}</div>
+      <div class="form-group">{{ form.floor_number.label }}{{ form.floor_number() }}</div>
+      <div class="form-group">{{ form.capacity.label }}{{ form.capacity() }}</div>
+      <div class="form-group">{{ form.operational_status.label }}{{ form.operational_status() }}</div>
+    </div>
+    <div class="form-group"><label class="checkbox-inline">{{ form.is_accessible() }} Wheelchair / Step-Free Accessible</label></div>
+    <div class="form-group">{{ form.notes.label }}{{ form.notes(rows=3) }}</div>
+    <div style="display:flex;gap:0.5rem;">
+      {{ form.submit(class="btn") }}
+      <a class="btn btn-secondary" href="{{ url_for('infrastructure.facilities') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

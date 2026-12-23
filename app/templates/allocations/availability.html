@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Availability Search &amp; Ranking — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Facility Availability Search &amp; Weighted Ranking</h1>
+    <div class="subtitle">Constraint-based eligibility filtering with explainable 0–100 relevance scoring</div>
+  </div>
+</div>
+
+<div class="card">
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      <div class="form-group">{{ form.event_date.label }}{{ form.event_date() }}</div>
+      <div class="form-group">{{ form.start_time.label }}{{ form.start_time() }}</div>
+      <div class="form-group">{{ form.end_time.label }}{{ form.end_time() }}</div>
+      <div class="form-group">{{ form.expected_attendees.label }}{{ form.expected_attendees() }}</div>
+      <div class="form-group">{{ form.facility_type.label }}{{ form.facility_type() }}</div>
+      <div class="form-group">{{ form.department_id.label }}{{ form.department_id() }}</div>
+      <div class="form-group">{{ form.preferred_building.label }}{{ form.preferred_building(placeholder="e.g. Academic Block A") }}</div>
+      <div class="form-group">{{ form.sort_by.label }}{{ form.sort_by() }}</div>
+    </div>
+
+    <div class="form-grid" style="margin-top:0.5rem;">
+      <div class="form-group">{{ form.ranking_profile.label }}{{ form.ranking_profile() }}</div>
+      <div class="form-group" style="justify-content:end;">
+        <label class="checkbox-inline">{{ form.require_accessible() }} Require Step-Free Accessible Room</label>
+        <label class="checkbox-inline" style="margin-top:0.35rem;">{{ form.extended_signals() }} Include Multi-Factor Quality Signals (condition, load balance, recency)</label>
+      </div>
+    </div>
+
+    <div id="custom-weights-panel" class="card" style="background:var(--surface-alt);display:none;">
+      <h3 style="margin-bottom:0.5rem;">Custom Ranking Weights (Automatically Normalized to 100%)</h3>
+      <div class="form-grid">
+        <div class="form-group">{{ form.weight_equipment.label }}{{ form.weight_equipment(step="1") }}</div>
+        <div class="form-group">{{ form.weight_capacity.label }}{{ form.weight_capacity(step="1") }}</div>
+        <div class="form-group">{{ form.weight_building.label }}{{ form.weight_building(step="1") }}</div>
+        <div class="form-group">{{ form.weight_accessibility.label }}{{ form.weight_accessibility(step="1") }}</div>
+      </div>
+    </div>
+
+    <div style="margin:0.75rem 0;">
+      <label style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:0.35rem;">Required Equipment (Optional)</label>
+      <div id="equipment-rows">
+        {% for eid, qty in selected_eq_reqs %}
+        <div class="eq-req-row" style="display:flex;gap:0.5rem;margin-bottom:0.4rem;align-items:center;">
+          <select name="equipment_id" style="max-width:340px;">
+            <option value="">— Select Equipment —</option>
+            {% for eq in equipment_items %}
+            <option value="{{ eq.id }}" {% if eq.id == eid %}selected{% endif %}>{{ eq.equipment_code }} — {{ eq.equipment_name }}</option>
+            {% endfor %}
+          </select>
+          <input type="number" name="equipment_qty" value="{{ qty }}" min="1" style="max-width:110px;" placeholder="Qty">
+          <button type="button" class="btn btn-sm btn-danger remove-eq-row">Remove</button>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="button" id="add-equipment-row" class="btn btn-sm btn-secondary">+ Add Equipment Requirement</button>
+    </div>
+
+    <template id="equipment-row-template">
+      <div class="eq-req-row" style="display:flex;gap:0.5rem;margin-bottom:0.4rem;align-items:center;">
+        <select name="equipment_id" style="max-width:340px;">
+          <option value="">— Select Equipment —</option>
+          {% for eq in equipment_items %}
+          <option value="{{ eq.id }}">{{ eq.equipment_code }} — {{ eq.equipment_name }}</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="equipment_qty" value="1" min="1" style="max-width:110px;" placeholder="Qty">
+        <button type="button" class="btn btn-sm btn-danger remove-eq-row">Remove</button>
+      </div>
+    </template>
+
+    <div style="margin-top:0.85rem;">
+      {{ form.submit(class="btn") }}
+    </div>
+  </form>
+</div>
+
+{% if search_result is not none %}
+  <div class="card" style="background:var(--surface-alt);">
+    <strong>Active Weights:</strong>
+    Equipment {{ search_result.weights.equipment }}% ·
+    Capacity Fit {{ search_result.weights.capacity }}% ·
+    Building {{ search_result.weights.building }}%
+    {% if search_result.weights.accessibility %} · Accessibility {{ search_result.weights.accessibility }}%{% endif %}
+    | <strong>Eligible:</strong> {{ search_result.ranked|length }} | <strong>Excluded:</strong> {{ search_result.excluded|length }}
+  </div>
+
+  {% if search_result.ranked %}
+    <form id="compare-form" method="get" action="{{ url_for('allocations.compare') }}">
+      <input type="hidden" name="expected_attendees" value="{{ form.expected_attendees.data }}">
+      <input type="hidden" name="preferred_building" value="{{ form.preferred_building.data or '' }}">
+      <input type="hidden" name="ranking_profile" value="{{ search_result.ranking_profile }}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h2 style="margin:0;">Ranked Eligible Facilities</h2>
+        <button id="compare-submit-btn" type="submit" class="btn btn-secondary" disabled>Compare Selected (0)</button>
+      </div>
+
+      {% for item in search_result.ranked %}
+      {% set fac = item.facility %}
+      {% set b = item.breakdown %}
+      <div class="rank-card">
+        <div class="rank-card-top">
+          <div>
+            <label style="display:inline-flex;align-items:center;gap:0.45rem;cursor:pointer;">
+              <input type="checkbox" class="compare-check" name="facility_id" value="{{ fac.id }}">
+              <span class="badge badge-info">#{{ item.rank }}</span>
+              <strong style="font-size:1.08rem;">{{ fac.facility_code }} — {{ fac.facility_name }}</strong>
+            </label>
+            <div class="subtitle">
+              {{ fac.facility_type }} · {{ fac.building_name }} (Floor {{ fac.floor_number }}) · Capacity: <strong>{{ fac.capacity }}</strong> · Dept: {{ fac.department.code }}
+              {% if fac.is_accessible %}· <span class="badge badge-success">Accessible</span>{% endif %}
+              {% if item.pending_request_count %}· <span class="badge badge-warning">{{ item.pending_request_count }} competing pending request(s)</span>{% endif %}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.6rem;">
+            <span class="score-pill">{{ item.score }} / 100</span>
+            <a class="btn btn-sm" href="{{ url_for('allocations.request_create', facility_id=fac.id, facility_type=fac.facility_type, event_date=form.event_date.data.isoformat(), start_time=form.start_time.data.strftime('%H:%M'), end_time=form.end_time.data.strftime('%H:%M'), expected_attendees=form.expected_attendees.data, preferred_building=form.preferred_building.data or '', search_log_id=search_log_id or '', selected_rank=item.rank) }}">Request This Room</a>
+          </div>
+        </div>
+
+        <div class="score-bars">
+          {% set w = b.weights %}
+          <div class="bar-item">
+            <label><span>Equipment</span><span>{{ b.equipment }} / {{ w.equipment }}</span></label>
+            <div class="bar-track"><div class="bar-fill" style="width:{{ (b.equipment / w.equipment * 100) if w.equipment else 0 }}%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <label><span>Capacity Fit</span><span>{{ b.capacity }} / {{ w.capacity }}</span></label>
+            <div class="bar-track"><div class="bar-fill cap" style="width:{{ (b.capacity / w.capacity * 100) if w.capacity else 0 }}%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <label><span>Building Match</span><span>{{ b.building }} / {{ w.building }}</span></label>
+            <div class="bar-track"><div class="bar-fill bldg" style="width:{{ (b.building / w.building * 100) if w.building else 0 }}%;"></div></div>
+          </div>
+          {% if w.accessibility %}
+          <div class="bar-item">
+            <label><span>Accessibility</span><span>{{ b.accessibility }} / {{ w.accessibility }}</span></label>
+            <div class="bar-track"><div class="bar-fill acc" style="width:{{ (b.accessibility / w.accessibility * 100) if w.accessibility else 0 }}%;"></div></div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="subtitle" style="font-size:0.82rem;">
+          {{ item.explanation|join(' · ') }}
+        </div>
+      </div>
+      {% endfor %}
+    </form>
+  {% else %}
+    <div class="card">
+      <h2>No Exact Matches Found</h2>
+      <p class="subtitle">Zero facilities satisfied all hard constraints simultaneously. Below are ranked near-miss &amp; time-shifted fallback options.</p>
+      {% if search_result.fallback %}
+        {% for fb in search_result.fallback %}
+        <div class="rank-card" style="border-left:4px solid var(--warning);">
+          <div class="rank-card-top">
+            <div>
+              <span class="badge badge-warning">{{ fb.relaxation_badge }}</span>
+              <strong>{{ fb.facility.facility_code }} — {{ fb.facility.facility_name }}</strong>
+              <div class="subtitle">{{ fb.facility.facility_type }} · {{ fb.facility.building_name }} · Capacity {{ fb.facility.capacity }}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span class="score-pill">{{ fb.score }} / 100</span>
+              <a class="btn btn-sm" href="{{ url_for('allocations.request_create', facility_id=fb.facility.id, facility_type=fb.facility.facility_type, event_date=form.event_date.data.isoformat(), start_time=fb.suggested_start_time.strftime('%H:%M'), end_time=fb.suggested_end_time.strftime('%H:%M'), expected_attendees=form.expected_attendees.data) }}">Book Suggested Slot</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if search_result.excluded %}
+  <div class="card">
+    <h3>Excluded Facilities ({{ search_result.excluded|length }})</h3>
+    <table>
+      <thead><tr><th>Facility</th><th>Type &amp; Building</th><th>Capacity</th><th>Exclusion Reasons</th></tr></thead>
+      <tbody>
+        {% for ex in search_result.excluded %}
+        <tr>
+          <td><strong>{{ ex.facility.facility_code }}</strong> — {{ ex.facility.facility_name }}</td>
+          <td>{{ ex.facility.facility_type }} ({{ ex.facility.building_name }})</td>
+          <td>{{ ex.facility.capacity }}</td>
+          <td><span class="badge badge-danger">{{ ex.reasons|join('; ') }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

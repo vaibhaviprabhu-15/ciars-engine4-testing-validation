@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Edit Term — CIARS{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:0 auto;">
+  <h1>Edit {{ term.term_code }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-group">{{ form.academic_year_id.label }}{{ form.academic_year_id() }}</div>
+    <div class="form-group">{{ form.term_code.label }}{{ form.term_code() }}</div>
+    <div class="form-group">{{ form.term_name.label }}{{ form.term_name() }}</div>
+    <div class="form-grid">
+      <div class="form-group">{{ form.start_date.label }}{{ form.start_date() }}</div>
+      <div class="form-group">{{ form.end_date.label }}{{ form.end_date() }}</div>
+    </div>
+    <div class="form-group"><label class="checkbox-inline">{{ form.is_current() }} Current Term</label></div>
+    <div class="form-group"><label class="checkbox-inline">{{ form.is_active() }} Active</label></div>
+    <div style="display:flex;gap:0.5rem;">{{ form.submit(class="btn") }}<a class="btn btn-secondary" href="{{ url_for('academic.terms') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

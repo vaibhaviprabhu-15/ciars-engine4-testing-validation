@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ req.reference_code }} — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ req.reference_code }} — {{ req.purpose }}</h1>
+    <div class="subtitle">Requested by {{ req.requester.full_name }} ({{ req.department.code }}) · {{ req.event_date }} {{ req.start_time.strftime('%H:%M') }}–{{ req.end_time.strftime('%H:%M') }}</div>
+  </div>
+  <span class="badge badge-{{ 'success' if req.status=='Confirmed' else 'warning' if req.status=='Pending' else 'info' if req.status=='Approved' else 'danger' }}">{{ req.status }}</span>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Request Specifications</h2>
+    <p><strong>Kind:</strong> {{ req.request_kind }} | <strong>Facility Type:</strong> {{ req.facility_type }}</p>
+    <p><strong>Expected Attendees:</strong> {{ req.expected_attendees }} | <strong>Preferred Building:</strong> {{ req.preferred_building or 'Any' }}</p>
+    <p><strong>Original Requested Facility:</strong> {{ req.requested_facility.facility_code ~ ' — ' ~ req.requested_facility.facility_name if req.requested_facility else 'None specified' }}</p>
+    <p><strong>Current Selected Facility:</strong> {{ req.selected_facility.facility_code ~ ' — ' ~ req.selected_facility.facility_name if req.selected_facility else 'Not selected' }}</p>
+    <p><strong>Remarks:</strong> {{ req.remarks or '—' }}</p>
+
+    {% if req.equipment_requirements %}
+    <h3>Requested Equipment</h3>
+    <ul>
+      {% for re in req.equipment_requirements %}
+      <li>{{ re.quantity }}x {{ re.equipment.equipment_name }} ({{ re.equipment.equipment_code }})</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if req.status in ['Pending', 'Approved'] %}
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1rem;">
+      <a class="btn btn-secondary" href="{{ url_for('allocations.request_alternatives', request_id=req.id) }}">View Ranked Alternatives</a>
+      {% if current_user.id == req.requester_id or current_user.role_name == 'Administrator' %}
+      <form method="post" action="{{ url_for('allocations.cancel_req', request_id=req.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" type="submit">Cancel Request</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Allocation &amp; Approval Workflow</h2>
+    {% set active_alloc = req.active_allocation %}
+    {% if active_alloc %}
+      <p><strong>Active Proposal / Booking:</strong> {{ active_alloc.facility.facility_code }} — {{ active_alloc.facility.facility_name }} (<span class="badge badge-info">{{ active_alloc.status }}</span>)</p>
+    {% endif %}
+
+    {% if current_user.role_name == 'Administrator' %}
+      {% if req.status == 'Pending' %}
+      <form method="post" action="{{ url_for('allocations.approve', request_id=req.id) }}" style="margin-bottom:0.85rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label>Facility to Approve</label>
+          <select name="facility_id">
+            {% for f in facilities %}
+            <option value="{{ f.id }}" {% if req.target_facility_id == f.id %}selected{% endif %}>{{ f.facility_code }} — {{ f.facility_name }} (Cap {{ f.capacity }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>Approval Notes</label><input type="text" name="notes" placeholder="Optional approval note"></div>
+        <button class="btn btn-success" type="submit">Step 1: Approve Proposal</button>
+      </form>
+      {% elif req.status == 'Approved' and active_alloc %}
+      <form method="post" action="{{ url_for('allocations.confirm', allocation_id=active_alloc.id) }}" style="margin-bottom:0.85rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group"><label>Confirmation Notes</label><input type="text" name="notes" placeholder="Optional confirmation note"></div>
+        <button class="btn btn-success" type="submit">Step 2: Confirm Booking</button>
+      </form>
+      <form method="post" action="{{ url_for('allocations.replace_alt', request_id=req.id) }}" style="margin-bottom:0.85rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label>Replace With Alternative Facility</label>
+          <select name="facility_id">
+            {% for f in facilities %}
+            <option value="{{ f.id }}">{{ f.facility_code }} — {{ f.facility_name }} (Cap {{ f.capacity }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-warning" type="submit">Replace &amp; Re-Approve</button>
+      </form>
+      {% elif req.status == 'Confirmed' and active_alloc %}
+      <form method="post" action="{{ url_for('allocations.cancel_alloc', allocation_id=active_alloc.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" type="submit">Cancel Confirmed Booking</button>
+      </form>
+      {% endif %}
+
+      {% if req.status in ['Pending', 'Approved'] %}
+      <hr style="margin:0.85rem 0;border:none;border-top:1px solid var(--border);">
+      <form method="post" action="{{ url_for('allocations.reject', request_id=req.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group"><label>Rejection Remarks (Required to Reject)</label><input type="text" name="notes" required placeholder="Reason for rejection"></div>
+        <button class="btn btn-danger" type="submit">Reject Request</button>
+      </form>
+      {% endif %}
+    {% else %}
+      <p class="subtitle">Administrator review updates appear in the audit log below.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Decision Audit Trail</h2>
+  <table>
+    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Notes</th></tr></thead>
+    <tbody>
+      {% for d in req.decisions %}
+      <tr>
+        <td>{{ d.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ d.actor.full_name }}</td>
+        <td><strong>{{ d.action }}</strong></td>
+        <td>{{ d.notes or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Maintenance & Finance Dashboard — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Maintenance &amp; Finance Workspace</h1>
+    <div class="subtitle">Open tickets prioritized High → Low, blocked rooms, and equipment condition alerts</div>
+  </div>
+  <a class="btn" href="{{ url_for('infrastructure.maintenance_create') }}">+ Report Maintenance Issue</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Open Tickets</div><div class="kpi-value">{{ open_tickets|length }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Blocked Facilities</div><div class="kpi-value">{{ blocked_facilities|length }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Degraded Equipment</div><div class="kpi-value">{{ degraded_equipment|length }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Resolved / Closed</div><div class="kpi-value">{{ resolved_count }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Open Maintenance Queue (By Priority)</h2>
+  {% if open_tickets %}
+  <table>
+    <thead><tr><th>ID</th><th>Priority</th><th>Title</th><th>Target</th><th>Est. Cost</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for t in open_tickets %}
+      <tr>
+        <td>#{{ t.id }}</td>
+        <td><span class="badge badge-{{ 'danger' if t.priority=='High' else 'warning' if t.priority=='Medium' else 'neutral' }}">{{ t.priority }}</span></td>
+        <td>{{ t.title }}</td>
+        <td>
+          {% if t.facility %}{{ t.facility.facility_code }}{% endif %}
+          {% if t.equipment %} / {{ t.equipment.equipment_code }}{% endif %}
+        </td>
+        <td>{{ t.estimated_cost if t.estimated_cost is not none else '—' }}</td>
+        <td><span class="badge badge-info">{{ t.status }}</span></td>
+        <td><a class="btn btn-sm" href="{{ url_for('infrastructure.maintenance_detail', record_id=t.id) }}">Manage</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="subtitle">Zero open maintenance tickets.</p>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Facilities Blocked / Non-Operational</h2>
+    {% if blocked_facilities %}
+    <ul>
+      {% for f in blocked_facilities %}
+      <li><a href="{{ url_for('infrastructure.facility_detail', facility_id=f.id) }}">{{ f.facility_code }} — {{ f.facility_name }}</a> ({{ f.operational_status }})</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="subtitle">All facilities are operational.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Equipment Needing Attention</h2>
+    {% if degraded_equipment %}
+    <ul>
+      {% for e in degraded_equipment %}
+      <li><a href="{{ url_for('infrastructure.equipment_detail', equipment_id=e.id) }}">{{ e.equipment_code }} — {{ e.equipment_name }}</a> ({{ e.condition_status }})</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="subtitle">All equipment is in Good or Fair condition.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

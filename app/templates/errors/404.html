@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found — CIARS{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>404 — Page Not Found</h1>
+  <p>The requested CIARS resource could not be found.</p>
+  <a class="btn" href="{{ url_for('dashboard.home') }}">Return to Dashboard</a>
+</div>
+{% endblock %}

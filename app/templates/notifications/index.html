@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Notifications Inbox — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Notifications Inbox</h1>
+    <div class="subtitle">Updates on allocation requests, confirmations, and alternative recommendations</div>
+  </div>
+  <div style="display:flex;gap:0.5rem;">
+    <a class="btn btn-secondary" href="{{ url_for('notifications.inbox', unread='0' if only_unread else '1') }}">
+      {{ 'Show All' if only_unread else 'Unread Only' }}
+    </a>
+    <form method="post" action="{{ url_for('notifications.read_all') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn" type="submit">Mark All as Read</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  {% if notifications %}
+  <table>
+    <thead><tr><th>Status</th><th>Title</th><th>Message</th><th>Time</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for n in notifications %}
+      <tr style="{% if not n.is_read %}background:rgba(197, 3, 55, 0.16);{% endif %}">
+        <td><span class="badge badge-{{ 'warning' if not n.is_read else 'neutral' }}">{{ 'Unread' if not n.is_read else 'Read' }}</span></td>
+        <td><strong>{{ n.title }}</strong></td>
+        <td>{{ n.message }}</td>
+        <td>{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>
+          <form method="post" action="{{ url_for('notifications.read_and_open', notification_id=n.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm" type="submit">{{ 'Open Request' if n.related_request_id else 'Mark Read' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="subtitle">No notifications to display.</p>
+  {% endif %}
+</div>
+{% endblock %}

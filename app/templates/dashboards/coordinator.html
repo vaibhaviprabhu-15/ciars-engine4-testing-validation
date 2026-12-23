@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Coordinator Dashboard — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Resource &amp; Timetable Coordinator</h1>
+    <div class="subtitle">Daily classes, room utilization snapshot for {{ today }}, exceptions, and quick availability search</div>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a class="btn" href="{{ url_for('timetable.entry_create') }}">+ Schedule Class</a>
+    <a class="btn btn-secondary" href="{{ url_for('allocations.availability') }}">Availability Search</a>
+    <a class="btn btn-secondary" href="{{ url_for('academic.overview') }}">Academic Setup</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Today's Classes</div><div class="kpi-value">{{ todays_classes|length }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Today's Event Bookings</div><div class="kpi-value">{{ todays_bookings|length }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Rooms Occupied Today</div><div class="kpi-value">{{ occupied_today_count }} / {{ operational_facilities }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Pending Space Requests</div><div class="kpi-value">{{ pending_requests }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Today's Scheduled Timetable ({{ today }})</h2>
+    {% if todays_classes %}
+    <table>
+      <thead><tr><th>Time</th><th>Subject</th><th>Group</th><th>Room</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in todays_classes %}
+        <tr>
+          <td>{{ o.start_time.strftime('%H:%M') }}–{{ o.end_time.strftime('%H:%M') }}</td>
+          <td>{{ o.subject.subject_code if o.subject else '' }}</td>
+          <td>{{ o.student_group.group_code if o.student_group else '' }}</td>
+          <td>{{ o.facility.facility_code if o.facility else '' }}</td>
+          <td><span class="badge badge-info">{{ o.badge }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="subtitle">No classes scheduled for today.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Recent Timetable Exceptions</h2>
+    {% if recent_exceptions %}
+    <table>
+      <thead><tr><th>Type</th><th>Subject</th><th>Effective Date</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for ex in recent_exceptions %}
+        <tr>
+          <td><span class="badge badge-warning">{{ ex.exception_type }}</span></td>
+          <td>{{ ex.subject.subject_code if ex.subject else '' }}</td>
+          <td>{{ ex.effective_date }}</td>
+          <td>{{ ex.reason }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="subtitle">No active timetable exceptions.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Faculty Management — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Faculty Management</h1>
+  <a class="btn" href="{{ url_for('faculty.admin_create') }}">+ Add Faculty Account</a>
+</div>
+
+<div class="card">
+  <form method="get" class="form-grid" style="margin-bottom:1rem;align-items:end;">
+    <div class="form-group" style="margin:0;">
+      <label>Search</label>
+      <input type="text" name="q" value="{{ q_text }}" placeholder="Name, email, employee code...">
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Department</label>
+      <select name="department_id">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+        <option value="{{ d.id }}" {% if dept_id == d.id %}selected{% endif %}>{{ d.code }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div><button class="btn" type="submit">Filter</button></div>
+  </form>
+
+  <table>
+    <thead><tr><th>Code</th><th>Name</th><th>Email</th><th>Department</th><th>Designation</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for p in profiles %}
+      <tr>
+        <td><strong>{{ p.employee_code }}</strong></td>
+        <td>{{ p.user.full_name }}</td>
+        <td>{{ p.user.email }}</td>
+        <td>{{ p.department.code }}</td>
+        <td>{{ p.designation }}</td>
+        <td><span class="badge badge-{{ 'success' if p.user.is_active else 'danger' }}">{{ 'Active' if p.user.is_active else 'Inactive' }}</span></td>
+        <td style="display:flex;gap:0.4rem;">
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('faculty.admin_edit', profile_id=p.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('faculty.admin_toggle', profile_id=p.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-warning" type="submit">{{ 'Deactivate' if p.user.is_active else 'Activate' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

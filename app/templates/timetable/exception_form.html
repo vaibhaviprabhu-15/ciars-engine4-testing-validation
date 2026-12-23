@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — CIARS{% endblock %}
+{% block content %}
+<div class="card" style="max-width:740px;margin:0 auto;">
+  <h1>{{ title }}</h1>
+  {% if entry is defined and entry %}
+  <p class="subtitle">Parent entry: {{ entry.subject.subject_code }} · {{ entry.student_group.group_code }} · {{ entry.facility.facility_code }}</p>
+  {% endif %}
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      <div class="form-group">{{ form.academic_term_id.label }}{{ form.academic_term_id() }}</div>
+      <div class="form-group">{{ form.student_group_id.label }}{{ form.student_group_id() }}</div>
+      <div class="form-group">{{ form.subject_id.label }}{{ form.subject_id() }}</div>
+      <div class="form-group">{{ form.exception_type.label }}{{ form.exception_type() }}</div>
+      <div class="form-group">{{ form.exception_date.label }}{{ form.exception_date() }}</div>
+      <div class="form-group">{{ form.replacement_date.label }}{{ form.replacement_date() }}</div>
+      <div class="form-group">{{ form.facility_id.label }}{{ form.facility_id() }}</div>
+      <div class="form-group">{{ form.faculty_user_id.label }}{{ form.faculty_user_id() }}</div>
+      <div class="form-group">{{ form.start_time.label }}{{ form.start_time() }}</div>
+      <div class="form-group">{{ form.end_time.label }}{{ form.end_time() }}</div>
+    </div>
+    <div class="form-group">{{ form.reason.label }}{{ form.reason() }}</div>
+    <div style="display:flex;gap:0.5rem;">
+      {{ form.submit(class="btn") }}
+      <a class="btn btn-secondary" href="{{ url_for('timetable.index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

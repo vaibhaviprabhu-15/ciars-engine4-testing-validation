@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Academic Terms — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Academic Terms</h1>
+  <a class="btn btn-secondary" href="{{ url_for('academic.overview') }}">Back to Academic Setup</a>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <h2>Add Term</h2>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="form-group">{{ form.academic_year_id.label }}{{ form.academic_year_id() }}</div>
+      <div class="form-grid">
+        <div class="form-group">{{ form.term_code.label }}{{ form.term_code() }}</div>
+        <div class="form-group">{{ form.term_name.label }}{{ form.term_name() }}</div>
+        <div class="form-group">{{ form.start_date.label }}{{ form.start_date() }}</div>
+        <div class="form-group">{{ form.end_date.label }}{{ form.end_date() }}</div>
+      </div>
+      <div class="form-group"><label class="checkbox-inline">{{ form.is_current() }} Current Term</label></div>
+      {{ form.submit(class="btn") }}
+    </form>
+  </div>
+  <div class="card">
+    <h2>Existing Terms</h2>
+    <table>
+      <thead><tr><th>Code</th><th>Name</th><th>Year</th><th>Dates</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for t in terms %}
+        <tr>
+          <td><strong>{{ t.term_code }}</strong></td>
+          <td>{{ t.term_name }}</td>
+          <td>{{ t.academic_year.year_label }}</td>
+          <td>{{ t.start_date }} to {{ t.end_date }}</td>
+          <td style="display:flex;gap:0.35rem;">
+            <a class="btn btn-sm btn-secondary" href="{{ url_for('academic.term_edit', term_id=t.id) }}">Edit</a>
+            {% if current_user.role_name == 'Administrator' %}
+            <form method="post" action="{{ url_for('academic.term_delete', term_id=t.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

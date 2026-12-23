@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Subjects — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Subjects &amp; Courses</h1>
+  <a class="btn btn-secondary" href="{{ url_for('academic.overview') }}">Back to Academic Setup</a>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <h2>Add Subject</h2>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="form-group">{{ form.department_id.label }}{{ form.department_id() }}</div>
+      <div class="form-group">{{ form.program_id.label }}{{ form.program_id() }}</div>
+      <div class="form-grid">
+        <div class="form-group">{{ form.subject_code.label }}{{ form.subject_code() }}</div>
+        <div class="form-group">{{ form.subject_name.label }}{{ form.subject_name() }}</div>
+        <div class="form-group">{{ form.semester_number.label }}{{ form.semester_number() }}</div>
+        <div class="form-group">{{ form.credits.label }}{{ form.credits() }}</div>
+        <div class="form-group">{{ form.session_type.label }}{{ form.session_type() }}</div>
+      </div>
+      {{ form.submit(class="btn") }}
+    </form>
+  </div>
+  <div class="card">
+    <h2>Existing Subjects</h2>
+    <table>
+      <thead><tr><th>Code</th><th>Name</th><th>Program</th><th>Sem / Type</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for s in subjects %}
+        <tr>
+          <td><strong>{{ s.subject_code }}</strong></td>
+          <td>{{ s.subject_name }}</td>
+          <td>{{ s.program.program_code }}</td>
+          <td>Sem {{ s.semester_number }} · {{ s.session_type }}</td>
+          <td><a class="btn btn-sm btn-secondary" href="{{ url_for('academic.subject_edit', subject_id=s.id) }}">Edit</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

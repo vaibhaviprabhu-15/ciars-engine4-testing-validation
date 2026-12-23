@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — CIARS{% endblock %}
+{% block content %}
+<div class="card" style="max-width:680px;margin:0 auto;">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      <div class="form-group">{{ form.facility_id.label }}{{ form.facility_id() }}</div>
+      <div class="form-group">{{ form.equipment_id.label }}{{ form.equipment_id() }}</div>
+      <div class="form-group">{{ form.priority.label }}{{ form.priority() }}</div>
+      <div class="form-group">{{ form.estimated_cost.label }}{{ form.estimated_cost() }}</div>
+    </div>
+    <div class="form-group">{{ form.vendor.label }}{{ form.vendor() }}</div>
+    <div class="form-group">{{ form.title.label }}{{ form.title() }}</div>
+    <div class="form-group">{{ form.description.label }}{{ form.description(rows=4) }}</div>
+    <div style="display:flex;gap:0.5rem;">
+      {{ form.submit(class="btn") }}
+      <a class="btn btn-secondary" href="{{ url_for('infrastructure.maintenance') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

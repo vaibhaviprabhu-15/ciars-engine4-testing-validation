@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Equipment Inventory — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Equipment Inventory</h1>
+    <div class="subtitle">Track stock, assigned quantities, and operational condition</div>
+  </div>
+  {% if current_user.role_name == 'Administrator' %}
+  <a class="btn" href="{{ url_for('infrastructure.equipment_create') }}">+ Register Equipment</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="get" class="form-grid" style="margin-bottom:1rem;align-items:end;">
+    <div class="form-group" style="margin:0;">
+      <label>Search</label>
+      <input type="text" name="q" value="{{ q_text }}" placeholder="Code or equipment name...">
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Category</label>
+      <select name="category">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+        <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div><button class="btn" type="submit">Filter</button></div>
+  </form>
+
+  <table>
+    <thead><tr><th>Code</th><th>Name</th><th>Category</th><th>Total</th><th>Assigned</th><th>Available</th><th>Condition</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for e in equipment_list %}
+      <tr>
+        <td><strong>{{ e.equipment_code }}</strong></td>
+        <td><a href="{{ url_for('infrastructure.equipment_detail', equipment_id=e.id) }}">{{ e.equipment_name }}</a></td>
+        <td>{{ e.category }}</td>
+        <td>{{ e.total_quantity }}</td>
+        <td>{{ e.assigned_quantity }}</td>
+        <td>{{ e.unassigned_quantity }}</td>
+        <td><span class="badge badge-{{ 'success' if e.condition_status=='Good' else 'warning' if e.condition_status=='Fair' else 'danger' }}">{{ e.condition_status }}</span></td>
+        <td>
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('infrastructure.equipment_detail', equipment_id=e.id) }}">View</a>
+          {% if current_user.role_name == 'Administrator' %}
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('infrastructure.equipment_edit', equipment_id=e.id) }}">Edit</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}New Allocation Request — CIARS{% endblock %}
+{% block content %}
+<div class="card" style="max-width:780px;margin:0 auto;">
+  <h1>Submit Resource Allocation Request</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="search_log_id" value="{{ search_log_id or '' }}">
+    <input type="hidden" name="selected_rank" value="{{ selected_rank or '' }}">
+    <div class="form-grid">
+      <div class="form-group">{{ form.department_id.label }}{{ form.department_id() }}</div>
+      <div class="form-group">{{ form.facility_type.label }}{{ form.facility_type() }}</div>
+      <div class="form-group">{{ form.requested_facility_id.label }}{{ form.requested_facility_id() }}</div>
+      <div class="form-group">{{ form.ranking_profile.label }}{{ form.ranking_profile() }}</div>
+      <div class="form-group">{{ form.event_date.label }}{{ form.event_date() }}</div>
+      <div class="form-group">{{ form.start_time.label }}{{ form.start_time() }}</div>
+      <div class="form-group">{{ form.end_time.label }}{{ form.end_time() }}</div>
+      <div class="form-group">{{ form.expected_attendees.label }}{{ form.expected_attendees() }}</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">{{ form.purpose.label }}{{ form.purpose() }}</div>
+      <div class="form-group">{{ form.preferred_building.label }}{{ form.preferred_building() }}</div>
+    </div>
+    <div class="form-group"><label class="checkbox-inline">{{ form.require_accessible() }} Require Accessible Room</label></div>
+
+    <div style="margin:0.75rem 0;">
+      <label style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:0.35rem;">Equipment Requirements (Optional)</label>
+      <div id="equipment-rows"></div>
+      <button type="button" id="add-equipment-row" class="btn btn-sm btn-secondary">+ Add Equipment</button>
+    </div>
+    <template id="equipment-row-template">
+      <div class="eq-req-row" style="display:flex;gap:0.5rem;margin-bottom:0.4rem;align-items:center;">
+        <select name="equipment_id" style="max-width:340px;">
+          <option value="">— Select Equipment —</option>
+          {% for eq in equipment_items %}
+          <option value="{{ eq.id }}">{{ eq.equipment_code }} — {{ eq.equipment_name }}</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="equipment_qty" value="1" min="1" style="max-width:110px;">
+        <button type="button" class="btn btn-sm btn-danger remove-eq-row">Remove</button>
+      </div>
+    </template>
+
+    <div class="form-group">{{ form.remarks.label }}{{ form.remarks(rows=3) }}</div>
+    {{ form.submit(class="btn") }}
+  </form>
+</div>
+{% endblock %}

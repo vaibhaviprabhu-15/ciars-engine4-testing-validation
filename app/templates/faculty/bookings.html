@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My Confirmed Bookings — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>My Confirmed Bookings</h1>
+  <a class="btn" href="{{ url_for('faculty.request_space') }}">+ New Space Request</a>
+</div>
+<div class="card">
+  {% if bookings %}
+  <table>
+    <thead><tr><th>Reference</th><th>Purpose</th><th>Facility</th><th>Date</th><th>Time</th><th>Confirmed At</th></tr></thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td><a href="{{ url_for('allocations.request_detail', request_id=b.request_id) }}">{{ b.request.reference_code }}</a></td>
+        <td>{{ b.request.purpose }}</td>
+        <td>{{ b.facility.facility_code }} — {{ b.facility.facility_name }}</td>
+        <td>{{ b.event_date }}</td>
+        <td>{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }}</td>
+        <td>{{ b.confirmed_at.strftime('%Y-%m-%d %H:%M') if b.confirmed_at else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="subtitle">No confirmed bookings yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

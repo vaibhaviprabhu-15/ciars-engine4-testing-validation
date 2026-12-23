@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Infrastructure Overview — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Infrastructure &amp; Assets Overview</h1>
+    <div class="subtitle">Departments, facilities, equipment inventory, and maintenance tickets</div>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Departments</div><div class="kpi-value">{{ dept_count }}</div><a href="{{ url_for('infrastructure.departments') }}">Manage →</a></div>
+  <div class="kpi-card"><div class="kpi-label">Facilities</div><div class="kpi-value">{{ facility_count }}</div><a href="{{ url_for('infrastructure.facilities') }}">Browse →</a></div>
+  <div class="kpi-card"><div class="kpi-label">Equipment Types</div><div class="kpi-value">{{ equipment_count }}</div><a href="{{ url_for('infrastructure.equipment') }}">Inventory →</a></div>
+  <div class="kpi-card"><div class="kpi-label">Open Maintenance</div><div class="kpi-value">{{ open_maintenance_count }}</div><a href="{{ url_for('infrastructure.maintenance') }}">Tickets →</a></div>
+</div>
+
+<div class="card">
+  <h2>Recent Maintenance Reports</h2>
+  {% if recent_maintenance %}
+  <table>
+    <thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Reported</th></tr></thead>
+    <tbody>
+      {% for m in recent_maintenance %}
+      <tr>
+        <td><a href="{{ url_for('infrastructure.maintenance_detail', record_id=m.id) }}">#{{ m.id }}</a></td>
+        <td>{{ m.title }}</td>
+        <td><span class="badge badge-{{ 'danger' if m.priority=='High' else 'warning' if m.priority=='Medium' else 'neutral' }}">{{ m.priority }}</span></td>
+        <td>{{ m.status }}</td>
+        <td>{{ m.reported_at.strftime('%Y-%m-%d') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="subtitle">No maintenance records logged.</p>
+  {% endif %}
+</div>
+{% endblock %}

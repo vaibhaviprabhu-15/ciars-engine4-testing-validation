@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ item.equipment_code }} — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ item.equipment_code }} — {{ item.equipment_name }}</h1>
+    <div class="subtitle">{{ item.category }} | Condition: {{ item.condition_status }}</div>
+  </div>
+  {% if current_user.role_name == 'Administrator' %}
+  <a class="btn" href="{{ url_for('infrastructure.equipment_edit', equipment_id=item.id) }}">Edit Equipment</a>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Stock Summary</h2>
+    <p><strong>Total Quantity:</strong> {{ item.total_quantity }}</p>
+    <p><strong>Assigned to Rooms:</strong> {{ item.assigned_quantity }}</p>
+    <p><strong>Unassigned Reserve:</strong> {{ item.unassigned_quantity }}</p>
+    <p><strong>Description:</strong> {{ item.description or '—' }}</p>
+  </div>
+  <div class="card">
+    <h2>Assigned Facilities</h2>
+    {% if item.facility_assignments %}
+    <table>
+      <thead><tr><th>Facility</th><th>Quantity</th></tr></thead>
+      <tbody>
+        {% for fa in item.facility_assignments %}
+        <tr>
+          <td><a href="{{ url_for('infrastructure.facility_detail', facility_id=fa.facility.id) }}">{{ fa.facility.facility_code }} — {{ fa.facility.facility_name }}</a></td>
+          <td>{{ fa.quantity }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="subtitle">Not currently assigned to any facility.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

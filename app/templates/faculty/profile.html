@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My Profile — Faculty Portal{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px;margin:0 auto;">
+  <h1>Faculty Profile</h1>
+  <p><strong>Name:</strong> {{ current_user.full_name }}</p>
+  <p><strong>Email:</strong> {{ current_user.email }}</p>
+  <p><strong>Department:</strong> {{ current_user.department.name if current_user.department else '—' }}</p>
+  {% if profile %}
+  <p><strong>Employee Code:</strong> {{ profile.employee_code }}</p>
+  <p><strong>Designation:</strong> {{ profile.designation }}</p>
+  <p><strong>Specialization:</strong> {{ profile.specialization or '—' }}</p>
+  <p><strong>Office Room:</strong> {{ profile.office_room or '—' }}</p>
+  <p><strong>Phone:</strong> {{ profile.phone or '—' }}</p>
+  {% endif %}
+  <a class="btn btn-secondary" href="{{ url_for('auth.change_password') }}">Change Password</a>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Student Groups — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Student Groups &amp; Divisions</h1>
+  <a class="btn btn-secondary" href="{{ url_for('academic.overview') }}">Back to Academic Setup</a>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <h2>Add Student Group</h2>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="form-group">{{ form.program_id.label }}{{ form.program_id() }}</div>
+      <div class="form-group">{{ form.academic_year_id.label }}{{ form.academic_year_id() }}</div>
+      <div class="form-grid">
+        <div class="form-group">{{ form.group_code.label }}{{ form.group_code() }}</div>
+        <div class="form-group">{{ form.semester_number.label }}{{ form.semester_number() }}</div>
+        <div class="form-group">{{ form.division.label }}{{ form.division() }}</div>
+        <div class="form-group">{{ form.expected_strength.label }}{{ form.expected_strength() }}</div>
+      </div>
+      {{ form.submit(class="btn") }}
+    </form>
+  </div>
+  <div class="card">
+    <h2>Existing Student Groups</h2>
+    <table>
+      <thead><tr><th>Code</th><th>Cohort</th><th>Year</th><th>Strength</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for g in groups %}
+        <tr>
+          <td><strong>{{ g.group_code }}</strong></td>
+          <td>{{ g.display_label }}</td>
+          <td>{{ g.academic_year.year_label }}</td>
+          <td>{{ g.expected_strength }}</td>
+          <td><a class="btn btn-sm btn-secondary" href="{{ url_for('academic.group_edit', group_id=g.id) }}">Edit</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

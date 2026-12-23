@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}All Allocation Requests — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Allocation Requests Directory</h1>
+  <a class="btn" href="{{ url_for('allocations.request_create') }}">+ New Request</a>
+</div>
+
+<div class="card">
+  <form method="get" class="form-grid" style="margin-bottom:1rem;align-items:end;">
+    <div class="form-group" style="margin:0;">
+      <label>Department</label>
+      <select name="department_id">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+        <option value="{{ d.id }}" {% if dept_id == d.id %}selected{% endif %}>{{ d.code }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Faculty / Requester</label>
+      <select name="faculty_id">
+        <option value="">All Users</option>
+        {% for u in requesters %}
+        <option value="{{ u.id }}" {% if faculty_id == u.id %}selected{% endif %}>{{ u.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Status</label>
+      <select name="status">
+        <option value="">All Statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Date</label>
+      <input type="date" name="event_date" value="{{ event_date_str }}">
+    </div>
+    <div><button class="btn" type="submit">Filter</button></div>
+  </form>
+
+  <table>
+    <thead><tr><th>Reference</th><th>Requester</th><th>Purpose</th><th>Date &amp; Time</th><th>Room</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for r in requests_list %}
+      <tr>
+        <td>{{ r.reference_code }}</td>
+        <td>{{ r.requester.full_name }} ({{ r.department.code }})</td>
+        <td>{{ r.purpose }}</td>
+        <td>{{ r.event_date }} {{ r.start_time.strftime('%H:%M') }}–{{ r.end_time.strftime('%H:%M') }}</td>
+        <td>{{ r.selected_facility.facility_code if r.selected_facility else '—' }}</td>
+        <td><span class="badge badge-{{ 'success' if r.status=='Confirmed' else 'warning' if r.status=='Pending' else 'info' if r.status=='Approved' else 'danger' }}">{{ r.status }}</span></td>
+        <td><a class="btn btn-sm btn-secondary" href="{{ url_for('allocations.request_detail', request_id=r.id) }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

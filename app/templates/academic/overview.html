@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Academic Foundation — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Academic Foundation Setup</h1>
+    <div class="subtitle">Manage academic years, terms, programs, student groups, subjects, and timetable working days</div>
+  </div>
+  <a class="btn" href="{{ url_for('timetable.index') }}">Open Timetable →</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Academic Years</div><div class="kpi-value">{{ year_count }}</div><a href="{{ url_for('academic.years') }}">Manage →</a></div>
+  <div class="kpi-card"><div class="kpi-label">Academic Terms</div><div class="kpi-value">{{ term_count }}</div><a href="{{ url_for('academic.terms') }}">Manage →</a></div>
+  <div class="kpi-card"><div class="kpi-label">Programs</div><div class="kpi-value">{{ program_count }}</div><a href="{{ url_for('academic.programs') }}">Manage →</a></div>
+  <div class="kpi-card"><div class="kpi-label">Student Groups</div><div class="kpi-value">{{ group_count }}</div><a href="{{ url_for('academic.groups') }}">Manage →</a></div>
+  <div class="kpi-card"><div class="kpi-label">Subjects</div><div class="kpi-value">{{ subject_count }}</div><a href="{{ url_for('academic.subjects') }}">Manage →</a></div>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>Configured Working Days</h2>
+    <a class="btn btn-sm btn-secondary" href="{{ url_for('academic.working_days') }}">Edit Working Hours</a>
+  </div>
+  <table>
+    <thead><tr><th>Day</th><th>Working Day</th><th>Start Time</th><th>End Time</th></tr></thead>
+    <tbody>
+      {% for d in working_days %}
+      <tr>
+        <td><strong>{{ d.day_name }}</strong></td>
+        <td><span class="badge badge-{{ 'success' if d.is_working_day else 'neutral' }}">{{ 'Yes' if d.is_working_day else 'Off' }}</span></td>
+        <td>{{ d.day_start_time.strftime('%H:%M') }}</td>
+        <td>{{ d.day_end_time.strftime('%H:%M') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

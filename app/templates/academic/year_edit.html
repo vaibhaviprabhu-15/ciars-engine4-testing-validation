@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit Academic Year — CIARS{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:0 auto;">
+  <h1>Edit {{ year.year_label }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-group">{{ form.year_label.label }}{{ form.year_label() }}</div>
+    <div class="form-grid">
+      <div class="form-group">{{ form.start_date.label }}{{ form.start_date() }}</div>
+      <div class="form-group">{{ form.end_date.label }}{{ form.end_date() }}</div>
+    </div>
+    <div class="form-group"><label class="checkbox-inline">{{ form.is_current() }} Current Year</label></div>
+    <div class="form-group"><label class="checkbox-inline">{{ form.is_active() }} Active</label></div>
+    <div style="display:flex;gap:0.5rem;">{{ form.submit(class="btn") }}<a class="btn btn-secondary" href="{{ url_for('academic.years') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

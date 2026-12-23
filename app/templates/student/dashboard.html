@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Student Dashboard — {{ current_user.full_name }}</h1>
+    <div class="subtitle">
+      {% if profile %}Roll No: <strong>{{ profile.roll_number }}</strong> · {% endif %}
+      {% if selected_group %}
+        Cohort: <strong>{{ selected_group.group_code }}</strong> ({{ selected_group.display_label }})
+      {% else %}
+        No student division selected
+      {% endif %}
+    </div>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    {% if selected_group %}
+      <a class="btn" href="{{ url_for('timetable.index', student_group_id=selected_group.id, date=anchor_date.isoformat()) }}">Full Timetable View</a>
+      <a class="btn btn-secondary" href="{{ url_for('timetable.export_csv', student_group_id=selected_group.id, date=anchor_date.isoformat()) }}">Export CSV</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if groups %}
+<div class="card">
+  <form method="get" class="form-grid" style="align-items:end;">
+    <div class="form-group" style="margin:0;">
+      <label>Division / Student Group</label>
+      <select name="student_group_id">
+        {% for g in groups %}
+        <option value="{{ g.id }}" {% if selected_group and selected_group.id == g.id %}selected{% endif %}>
+          {{ g.group_code }} — {{ g.display_label }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Week Anchor Date</label>
+      <input type="date" name="date" value="{{ anchor_date.isoformat() }}">
+    </div>
+    <div><button class="btn" type="submit">Load Schedule</button></div>
+  </form>
+</div>
+{% endif %}
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Today's Classes</div><div class="kpi-value">{{ todays_classes|length }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Subjects</div><div class="kpi-value">{{ subject_rows|length }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Assigned Lecturers</div><div class="kpi-value">{{ assigned_lecturer_count }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Timetable Changes</div><div class="kpi-value">{{ exceptions_feed|length }}</div></div>
+</div>
+
+{% if todays_cancelled %}
+<div class="card" style="border-color:rgba(197, 3, 55, 0.55);background:linear-gradient(135deg, rgba(197, 3, 55, 0.2), rgba(10, 14, 24, 0.9));">
+  <h2>Cancelled Classes Today ({{ today }})</h2>
+  <ul style="margin:0.4rem 0 0;padding-left:1.2rem;">
+    {% for cx in todays_cancelled %}
+    <li>
+      <strong>{{ cx.subject.subject_code }} — {{ cx.subject.subject_name }}</strong>:
+      Cancelled on {{ cx.exception_date }} ({{ cx.reason }})
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Today's Schedule ({{ today.strftime('%A') }}, {{ today }})</h2>
+    {% if todays_classes %}
+    <table>
+      <thead><tr><th>Time</th><th>Subject</th><th>Room</th><th>Lecturer(s)</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in todays_classes %}
+        <tr>
+          <td>{{ o.start_time.strftime('%H:%M') }}–{{ o.end_time.strftime('%H:%M') }}</td>
+          <td>
+            <strong>{{ o.notes or (o.subject.subject_code if o.subject else '') }}</strong><br>
+            <span class="subtitle" style="font-size:0.78rem;">{{ o.subject.subject_name if o.subject else '' }}</span>
+          </td>
+          <td>{{ o.facility.facility_code if o.facility else '' }}</td>
+          <td>{{ o.faculty_names|join(', ') or 'TBA' }}</td>
+          <td>
+            <span class="badge badge-{{ 'warning' if o.badge=='Replacement' else 'success' if o.badge=='Additional' else 'info' }}">{{ o.badge }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="subtitle">No classes scheduled for today.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Timetable Changes &amp; Exceptions</h2>
+    {% if exceptions_feed %}
+    <table>
+      <thead><tr><th>Type</th><th>Subject</th><th>Schedule / Room Update</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for ex in exceptions_feed %}
+        <tr>
+          <td>
+            <span class="badge badge-{{ 'danger' if ex.exception_type=='Cancelled' else 'warning' if ex.exception_type=='Replacement' else 'success' }}">
+              {{ ex.exception_type }}
+            </span>
+          </td>
+          <td><strong>{{ ex.subject.subject_code }}</strong><br><span class="subtitle" style="font-size:0.78rem;">{{ ex.subject.subject_name }}</span></td>
+          <td>
+            {% if ex.exception_type == 'Cancelled' %}
+              Cancelled on {{ ex.exception_date }}
+            {% elif ex.exception_type == 'Replacement' %}
+              From {{ ex.exception_date }} → <strong>{{ ex.effective_date }}</strong>
+              {% if ex.start_time and ex.end_time %}({{ ex.start_time.strftime('%H:%M') }}–{{ ex.end_time.strftime('%H:%M') }}){% endif %}
+              {% if ex.facility %} · Room {{ ex.facility.facility_code }}{% endif %}
+              {% if ex.faculty_user %} · {{ ex.faculty_user.full_name }}{% endif %}
+            {% else %}
+              Added on <strong>{{ ex.exception_date }}</strong>
+              {% if ex.start_time and ex.end_time %}({{ ex.start_time.strftime('%H:%M') }}–{{ ex.end_time.strftime('%H:%M') }}){% endif %}
+              {% if ex.facility %} · Room {{ ex.facility.facility_code }}{% endif %}
+              {% if ex.faculty_user %} · {{ ex.faculty_user.full_name }}{% endif %}
+            {% endif %}
+          </td>
+          <td>{{ ex.reason }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="subtitle">No timetable changes or exceptions logged for this group.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Subjects &amp; Assigned Lecturers</h2>
+  {% if subject_rows %}
+  <table>
+    <thead><tr><th>Course Code</th><th>Subject Name</th><th>Type / Credits</th><th>Assigned Lecturer(s)</th><th>Room(s)</th><th>Weekly Slots</th></tr></thead>
+    <tbody>
+      {% for row in subject_rows %}
+      <tr>
+        <td><strong>{{ row.subject.subject_code }}</strong></td>
+        <td>{{ row.subject.subject_name }}</td>
+        <td>{{ row.subject.session_type }} · {{ row.subject.credits }} cr</td>
+        <td>
+          {% if row.lecturers %}
+            {% for lec in row.lecturers %}
+              <div style="margin-bottom:0.2rem;">
+                <strong>{{ lec.full_name }}</strong>
+                {% if lec.faculty_profile %}
+                  <span class="subtitle" style="font-size:0.78rem;">({{ lec.faculty_profile.designation }})</span>
+                {% endif %}
+                <div class="subtitle" style="font-size:0.76rem;">{{ lec.email }}</div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <span class="subtitle">Not yet assigned</span>
+          {% endif %}
+        </td>
+        <td>{{ row.rooms|join(', ') or '—' }}</td>
+        <td>{{ row.slots|join(' · ') or 'Special / Workshop' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="subtitle">No subjects linked to this division yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Weekly Timetable ({{ weekly_grid.week_start }} to {{ weekly_grid.week_end }})</h2>
+  {% if weekly_grid.days %}
+  <div class="tt-grid-wrap">
+    <div class="tt-grid">
+      <div class="tt-header">Time</div>
+      {% for d in weekly_grid.days %}
+      <div class="tt-header">{{ d.day_name }}<br><span style="font-weight:400;font-size:0.75rem;">{{ d.date }}</span></div>
+      {% endfor %}
+
+      <div class="tt-time-col">
+        {% for h in weekly_grid.hours %}
+          {% set idx = loop.index0 %}
+          <div class="tt-hour-label" style="top:{{ (idx * 60 / 585.0 * 100)|round(2) }}%;">{{ h }}</div>
+        {% endfor %}
+      </div>
+
+      {% for d in weekly_grid.days %}
+      <div class="tt-day-col">
+        <div class="tt-break-strip" style="top:{{ weekly_grid.break_top_pct }}%;height:{{ weekly_grid.break_height_pct }}%;">Break 10:00–10:15</div>
+        {% for o in d.occurrences %}
+        {% set color_idx = (o.subject_id or 0) % 6 %}
+        <div class="tt-block tt-c{{ color_idx }} {{ o.kind }}" style="top:{{ o.top_pct }}%;height:{{ o.height_pct }}%;">
+          <strong>{{ o.notes or (o.subject.subject_code if o.subject else '') }}</strong>
+          <span style="color:var(--muted);">({{ o.facility.facility_code if o.facility else '' }})</span><br>
+          <span>{{ o.start_time.strftime('%H:%M') }}–{{ o.end_time.strftime('%H:%M') }}</span><br>
+          <span style="color:var(--muted);">{{ o.faculty_names|join(', ') }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <p class="subtitle">Select a division above to view the weekly timetable.</p>
+  {% endif %}
+</div>
+
+{% if change_history %}
+<div class="card">
+  <h2>Recent Timetable Audit Updates</h2>
+  <table>
+    <thead><tr><th>When</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody>
+      {% for h in change_history %}
+      <tr>
+        <td>{{ h.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><span class="badge badge-neutral">{{ h.action }}</span></td>
+        <td>{{ h.summary }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

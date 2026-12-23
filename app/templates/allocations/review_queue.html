@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Approval Review Queue — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Administrator Review Queue</h1>
+    <div class="subtitle">Pending requests and approved proposals awaiting final confirmation</div>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('allocations.admin_requests') }}">All Requests Filter</a>
+</div>
+
+<div class="card">
+  {% if requests_list %}
+  <table>
+    <thead><tr><th>Reference</th><th>Requester</th><th>Purpose</th><th>Date &amp; Time</th><th>Target Room</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for r in requests_list %}
+      <tr>
+        <td><strong>{{ r.reference_code }}</strong></td>
+        <td>{{ r.requester.full_name }} ({{ r.department.code }})</td>
+        <td>{{ r.purpose }}</td>
+        <td>{{ r.event_date }} {{ r.start_time.strftime('%H:%M') }}–{{ r.end_time.strftime('%H:%M') }}</td>
+        <td>{{ r.selected_facility.facility_code if r.selected_facility else (r.requested_facility.facility_code if r.requested_facility else 'Unassigned') }}</td>
+        <td><span class="badge badge-{{ 'warning' if r.status=='Pending' else 'info' }}">{{ r.status }}</span></td>
+        <td><a class="btn btn-sm" href="{{ url_for('allocations.request_detail', request_id=r.id) }}">Review</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="subtitle">Review queue is clear.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — CIARS{% endblock %}
+{% block content %}
+<div class="card" style="max-width:680px;margin:0 auto;">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      <div class="form-group">{{ form.full_name.label }}{{ form.full_name() }}</div>
+      {% if is_create %}
+      <div class="form-group">{{ form.email.label }}{{ form.email() }}</div>
+      <div class="form-group">{{ form.password.label }}{{ form.password() }}</div>
+      {% endif %}
+      <div class="form-group">{{ form.employee_code.label }}{{ form.employee_code() }}</div>
+      <div class="form-group">{{ form.department_id.label }}{{ form.department_id() }}</div>
+      <div class="form-group">{{ form.designation.label }}{{ form.designation() }}</div>
+      <div class="form-group">{{ form.phone.label }}{{ form.phone() }}</div>
+      <div class="form-group">{{ form.office_room.label }}{{ form.office_room() }}</div>
+    </div>
+    <div class="form-group">{{ form.specialization.label }}{{ form.specialization() }}</div>
+    <div style="display:flex;gap:0.5rem;">
+      {{ form.submit(class="btn") }}
+      <a class="btn btn-secondary" href="{{ url_for('faculty.admin_list') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

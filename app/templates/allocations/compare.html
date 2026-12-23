@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Compare Facilities — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Side-by-Side Facility Comparison</h1>
+    <div class="subtitle">Comparing {{ compared|length }} facilities for {{ attendees }} attendees (Profile: {{ profile }})</div>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('allocations.availability') }}">Back to Search</a>
+</div>
+
+{% if compared %}
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Attribute</th>
+        {% for c in compared %}
+        <th>{{ c.facility.facility_code }} — {{ c.facility.facility_name }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Overall Rank Score</strong></td>
+        {% for c in compared %}<td><span class="score-pill">{{ c.score }} / 100</span></td>{% endfor %}
+      </tr>
+      <tr>
+        <td><strong>Type &amp; Building</strong></td>
+        {% for c in compared %}<td>{{ c.facility.facility_type }}<br>{{ c.facility.building_name }} (Fl {{ c.facility.floor_number }})</td>{% endfor %}
+      </tr>
+      <tr>
+        <td><strong>Capacity</strong></td>
+        {% for c in compared %}<td>{{ c.facility.capacity }} seats</td>{% endfor %}
+      </tr>
+      <tr>
+        <td><strong>Accessible</strong></td>
+        {% for c in compared %}<td>{{ 'Yes' if c.facility.is_accessible else 'No' }}</td>{% endfor %}
+      </tr>
+      <tr>
+        <td><strong>Equipment / Capacity / Building</strong></td>
+        {% for c in compared %}<td>{{ c.breakdown.equipment }} / {{ c.breakdown.capacity }} / {{ c.breakdown.building }}</td>{% endfor %}
+      </tr>
+      <tr>
+        <td><strong>Assigned Inventory</strong></td>
+        {% for c in compared %}
+        <td>
+          {% if c.facility.equipment_assignments %}
+            {% for fa in c.facility.equipment_assignments %}
+              <div>{{ fa.quantity }}x {{ fa.equipment.equipment_name }} ({{ fa.equipment.condition_status }})</div>
+            {% endfor %}
+          {% else %}
+            —
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p>Select 2 or 3 facilities from the Availability Search page to compare them side by side.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Academic Years — CIARS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Academic Years</h1>
+  <a class="btn btn-secondary" href="{{ url_for('academic.overview') }}">Back to Academic Setup</a>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <h2>Add Academic Year</h2>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="form-group">{{ form.year_label.label }}{{ form.year_label() }}</div>
+      <div class="form-grid">
+        <div class="form-group">{{ form.start_date.label }}{{ form.start_date() }}</div>
+        <div class="form-group">{{ form.end_date.label }}{{ form.end_date() }}</div>
+      </div>
+      <div class="form-group"><label class="checkbox-inline">{{ form.is_current() }} Current Academic Year</label></div>
+      {{ form.submit(class="btn") }}
+    </form>
+  </div>
+  <div class="card">
+    <h2>Existing Years</h2>
+    <table>
+      <thead><tr><th>Label</th><th>Range</th><th>Current</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for y in years %}
+        <tr>
+          <td><strong>{{ y.year_label }}</strong></td>
+          <td>{{ y.start_date }} to {{ y.end_date }}</td>
+          <td>{{ 'Yes' if y.is_current else 'No' }}</td>
+          <td style="display:flex;gap:0.35rem;">
+            <a class="btn btn-sm btn-secondary" href="{{ url_for('academic.year_edit', year_id=y.id) }}">Edit</a>
+            {% if current_user.role_name == 'Administrator' %}
+            <form method="post" action="{{ url_for('academic.year_delete', year_id=y.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
